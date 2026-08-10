@@ -1,0 +1,1687 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#062f4f" />
+  <title>SEMAR · War Game de Riesgo e Inteligencia</title>
+  <style>
+@import url('data:text/css,');
+
+:root {
+  --navy-950: #031b2b;
+  --navy-900: #062f4f;
+  --navy-800: #0a456f;
+  --navy-700: #0f5f8d;
+  --ocean-500: #1f8fb3;
+  --gold-500: #c8a94d;
+  --gold-300: #ead88d;
+  --sand-100: #f5f1e7;
+  --paper: #f7f9fb;
+  --ink: #13212d;
+  --muted: #627181;
+  --line: #d8e1e8;
+  --white: #ffffff;
+  --purple: #6e44a3;
+  --red: #a93a43;
+  --blue: #1d69a7;
+  --success: #2e7d5b;
+  --warning: #c78216;
+  --danger: #a92c37;
+  --shadow: 0 16px 40px rgba(3, 27, 43, .12);
+  --radius: 18px;
+}
+
+* { box-sizing: border-box; }
+html { min-height: 100%; background: var(--paper); }
+body {
+  margin: 0;
+  min-height: 100%;
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 15% 0%, rgba(31,143,179,.14), transparent 28rem),
+    linear-gradient(180deg, #eef4f7 0%, #f7f9fb 26rem);
+}
+button, select, input { font: inherit; }
+button { cursor: pointer; }
+h1, h2, h3, p { margin-top: 0; }
+
+.app-shell { min-height: 100vh; }
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  padding: 18px 28px;
+  color: var(--white);
+  background:
+    linear-gradient(110deg, rgba(3,27,43,.98), rgba(6,47,79,.96)),
+    repeating-linear-gradient(45deg, transparent, transparent 8px, rgba(255,255,255,.02) 8px, rgba(255,255,255,.02) 16px);
+  border-bottom: 4px solid var(--gold-500);
+  box-shadow: 0 10px 25px rgba(3,27,43,.2);
+}
+.brand { display: flex; align-items: center; gap: 18px; min-width: 0; }
+.seal {
+  width: 78px;
+  height: 78px;
+  flex: 0 0 78px;
+  border-radius: 50%;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  border: 2px solid var(--gold-300);
+  outline: 4px double rgba(234,216,141,.5);
+  background: radial-gradient(circle, #0f5f8d, #031b2b 72%);
+  letter-spacing: .08em;
+  font-weight: 800;
+}
+.seal small { display: block; margin-top: 2px; font-size: .62rem; color: var(--gold-300); }
+.kicker, .subtitle { margin: 0; color: #bfd3df; }
+.kicker { font-size: .76rem; letter-spacing: .14em; text-transform: uppercase; }
+.subtitle { margin-top: 6px; font-size: .9rem; }
+.topbar h1 { margin: 3px 0 0; font-size: clamp(1.15rem, 2vw, 1.65rem); }
+.header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+
+main { width: min(1800px, 100%); margin: 0 auto; padding: 26px; }
+.screen { display: none; }
+.screen.active { display: block; }
+
+.status-pill, .badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 12px;
+  border-radius: 999px;
+  font-size: .8rem;
+  font-weight: 700;
+}
+.status-pill { background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.22); }
+.badge { color: var(--navy-900); background: #e5eef3; }
+
+.btn {
+  border: 0;
+  border-radius: 11px;
+  padding: 10px 14px;
+  font-weight: 700;
+  transition: transform .16s ease, box-shadow .16s ease, opacity .16s ease;
+}
+.btn:hover { transform: translateY(-1px); }
+.btn:disabled { cursor: not-allowed; opacity: .5; transform: none; }
+.btn.primary { color: var(--white); background: linear-gradient(135deg, var(--navy-800), var(--navy-700)); box-shadow: 0 8px 18px rgba(15,95,141,.2); }
+.btn.secondary { color: var(--navy-900); background: #e9f0f4; border: 1px solid #cad9e1; }
+.btn.ghost { color: var(--white); background: transparent; border: 1px solid rgba(255,255,255,.35); }
+.btn.wide { width: 100%; padding: 13px 16px; }
+
+.card {
+  background: rgba(255,255,255,.95);
+  border: 1px solid rgba(174,195,207,.7);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.lobby-grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(340px, .75fr); gap: 24px; align-items: stretch; }
+.hero-panel {
+  min-height: 620px;
+  padding: clamp(28px, 5vw, 64px);
+  border-radius: 26px;
+  color: var(--white);
+  background:
+    linear-gradient(125deg, rgba(3,27,43,.97), rgba(6,47,79,.84)),
+    linear-gradient(90deg, transparent 60%, rgba(200,169,77,.08));
+  box-shadow: var(--shadow);
+  position: relative;
+  overflow: hidden;
+}
+.hero-panel::after {
+  content: "";
+  position: absolute;
+  right: -130px;
+  bottom: -130px;
+  width: 420px;
+  height: 420px;
+  border: 1px solid rgba(234,216,141,.25);
+  border-radius: 50%;
+  box-shadow: 0 0 0 45px rgba(234,216,141,.05), 0 0 0 90px rgba(234,216,141,.035);
+}
+.eyebrow {
+  color: var(--gold-500);
+  text-transform: uppercase;
+  letter-spacing: .14em;
+  font-weight: 800;
+  font-size: .75rem;
+}
+.hero-panel h2 { max-width: 780px; margin: 16px 0; font-size: clamp(2rem, 4.5vw, 4.7rem); line-height: 1.02; }
+.hero-panel > p { max-width: 790px; color: #d6e3ea; font-size: 1.05rem; line-height: 1.7; }
+.scenario-strip { display: flex; flex-wrap: wrap; gap: 9px; margin: 28px 0; }
+.scenario-strip span {
+  border: 1px solid rgba(255,255,255,.22);
+  background: rgba(255,255,255,.07);
+  border-radius: 999px;
+  padding: 8px 11px;
+  font-size: .8rem;
+}
+.mission-box {
+  max-width: 720px;
+  margin-top: 34px;
+  padding: 18px;
+  border-left: 4px solid var(--gold-500);
+  background: rgba(255,255,255,.06);
+  border-radius: 0 12px 12px 0;
+}
+.mission-box p { margin: 6px 0 0; color: #d6e3ea; }
+.setup-card { padding: 24px; }
+.panel-title { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.panel-title h2, .panel-title h3 { margin: 0; }
+.setup-card label { display: block; margin: 22px 0 8px; font-size: .84rem; font-weight: 800; color: var(--navy-900); }
+.setup-card select, .player-name-input, .role-select {
+  width: 100%;
+  border: 1px solid #c8d7df;
+  border-radius: 11px;
+  padding: 11px 12px;
+  background: var(--white);
+  color: var(--ink);
+}
+.inline-actions { display: flex; gap: 9px; margin: 12px 0; flex-wrap: wrap; }
+.player-names { display: grid; gap: 8px; max-height: 345px; overflow: auto; margin-bottom: 16px; padding-right: 4px; }
+.player-input-row { display: grid; grid-template-columns: 34px 1fr; align-items: center; gap: 8px; }
+.player-index { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: #e5eef3; font-weight: 800; color: var(--navy-800); }
+.note { margin: 14px 0 0; color: var(--muted); font-size: .82rem; line-height: 1.5; }
+
+.section-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin-bottom: 18px; }
+.section-heading h2 { margin: 4px 0 6px; font-size: 2rem; }
+.section-heading p { margin: 0; color: var(--muted); }
+.team-legend { display: flex; gap: 10px; align-items: center; font-size: .85rem; }
+.team-dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+.team-dot.purple { background: var(--purple); }
+.team-dot.red { background: var(--red); }
+.team-dot.blue { background: var(--blue); }
+.toolbar { padding: 14px; display: flex; gap: 10px; justify-content: flex-end; margin-bottom: 18px; }
+.role-catalog { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.role-group { padding: 18px; border-top-width: 5px; }
+.purple-card { border-top-color: var(--purple); }
+.red-card { border-top-color: var(--red); }
+.blue-card { border-top-color: var(--blue); }
+.role-list { display: grid; gap: 9px; margin-top: 14px; }
+.role-chip {
+  padding: 11px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #f9fbfc;
+}
+.role-chip strong { display: block; font-size: .88rem; }
+.role-chip span { display: block; margin-top: 4px; color: var(--muted); font-size: .76rem; line-height: 1.35; }
+.assignments-card { margin-top: 16px; padding: 18px; }
+.assignments { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 14px; }
+.assignment-row {
+  display: grid;
+  grid-template-columns: minmax(120px,.8fr) minmax(180px,1.2fr);
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  background: #f6f9fb;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.assignment-row strong { overflow: hidden; text-overflow: ellipsis; }
+.warning { min-height: 20px; color: var(--danger); font-weight: 700; margin: 12px 0 0; }
+
+.board-grid { display: grid; grid-template-columns: minmax(220px, .72fr) minmax(590px, 2.05fr) minmax(330px, 1fr); gap: 14px; align-items: start; }
+.participants-panel, .command-center, .decision-panel { padding: 16px; }
+.participants-panel, .decision-panel { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow: auto; }
+.players-panel-list { display: grid; gap: 7px; margin-top: 12px; }
+.player-row {
+  display: grid;
+  grid-template-columns: 34px 1fr auto;
+  gap: 8px;
+  align-items: center;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: #fafcfd;
+}
+.player-row.active { border-color: var(--gold-500); background: #fffaf0; box-shadow: 0 0 0 2px rgba(200,169,77,.15); }
+.player-row.done { opacity: .68; }
+.player-row .mini-avatar, .avatar {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--white);
+  font-weight: 900;
+}
+.mini-avatar { width: 30px; height: 30px; font-size: .72rem; }
+.avatar { width: 54px; height: 54px; flex: 0 0 54px; }
+.team-purple { background: linear-gradient(135deg, #8456ba, #4f2b7f); }
+.team-red { background: linear-gradient(135deg, #c34d57, #7f222a); }
+.team-blue { background: linear-gradient(135deg, #3385c2, #174c78); }
+.player-row strong { display: block; font-size: .82rem; }
+.player-row small { display: block; color: var(--muted); font-size: .68rem; }
+.player-row .score { font-weight: 900; color: var(--navy-900); }
+.score-summary { margin-top: 12px; padding: 12px; background: var(--navy-950); color: var(--white); border-radius: 12px; display: flex; justify-content: space-between; }
+.score-summary span { color: #bfd3df; font-size: .78rem; }
+
+.turn-header { display: flex; justify-content: space-between; gap: 20px; }
+.turn-header h2 { margin: 5px 0 7px; font-size: 1.75rem; }
+.turn-header p { color: var(--muted); line-height: 1.45; }
+.timer-card {
+  width: 190px;
+  flex: 0 0 190px;
+  padding: 13px;
+  border-radius: 14px;
+  color: var(--white);
+  background: linear-gradient(135deg, var(--navy-950), var(--navy-800));
+}
+.timer-card span, .timer-card small { display: block; color: #c8d9e2; font-size: .72rem; }
+.timer-card strong { display: block; margin: 3px 0; font-size: 2rem; letter-spacing: .04em; }
+.timer-track, .team-track { overflow: hidden; border-radius: 999px; background: rgba(255,255,255,.15); }
+.timer-track { height: 7px; margin: 7px 0; }
+#timerFill { width: 100%; height: 100%; background: linear-gradient(90deg, var(--gold-300), var(--gold-500)); transition: width 1s linear; }
+.timer-card.urgent { background: linear-gradient(135deg, #5d1720, #a92c37); animation: pulse 1s infinite alternate; }
+@keyframes pulse { from { box-shadow: 0 0 0 rgba(169,44,55,0); } to { box-shadow: 0 0 0 5px rgba(169,44,55,.16); } }
+
+.injection-card {
+  margin: 16px 0;
+  padding: 15px;
+  border: 1px solid #d6c27c;
+  border-left: 5px solid var(--gold-500);
+  border-radius: 12px;
+  background: linear-gradient(90deg, #fffaf0, #fff);
+}
+.injection-card p { margin: 5px 0 0; line-height: 1.5; }
+.injection-label { color: #765f18; letter-spacing: .12em; font-size: .68rem; font-weight: 900; }
+
+.operational-grid { display: grid; grid-template-columns: 1.6fr .85fr; gap: 14px; }
+.situation-map, .metrics-panel, .concept-panel, .team-scoreboard {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fbfdfe;
+}
+.situation-map { padding: 13px; }
+.map-title { display: flex; justify-content: space-between; gap: 10px; align-items: center; }
+.map-title h3 { margin: 0; font-size: .95rem; }
+.map-title span, #riskState { font-size: .72rem; font-weight: 800; color: var(--navy-800); }
+.port-map {
+  position: relative;
+  height: 245px;
+  margin-top: 10px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #d7e2e5;
+  border: 1px solid #c5d5dc;
+}
+.ocean { position: absolute; inset: 0 42% 0 0; background: repeating-linear-gradient(0deg, #b7d9e4 0, #b7d9e4 12px, #abd0dc 13px, #abd0dc 24px); }
+.coast { position: absolute; inset: 0 0 0 38%; background: linear-gradient(120deg, #e9dfc9, #d6c6a5); clip-path: polygon(18% 0, 100% 0, 100% 100%, 7% 100%, 14% 72%, 3% 48%, 20% 22%); }
+.port-zone {
+  position: absolute;
+  min-width: 66px;
+  padding: 7px 8px;
+  text-align: center;
+  font-size: .65rem;
+  font-weight: 900;
+  border-radius: 7px;
+  color: var(--white);
+  background: var(--navy-800);
+  box-shadow: 0 5px 12px rgba(3,27,43,.24);
+}
+.terminal-a { right: 18%; top: 22%; }
+.terminal-b { right: 12%; bottom: 20%; }
+.command-node { right: 40%; top: 48%; background: var(--gold-500); color: var(--navy-950); }
+.fuel-node { right: 29%; bottom: 8%; background: #7a5930; }
+.track-line { position: absolute; height: 4px; background: rgba(3,27,43,.35); transform-origin: left center; }
+.track-line.one { width: 34%; left: 43%; top: 58%; transform: rotate(-17deg); }
+.track-line.two { width: 25%; left: 52%; top: 70%; transform: rotate(13deg); }
+.map-pulse { position: absolute; width: 14px; height: 14px; border-radius: 50%; background: var(--danger); box-shadow: 0 0 0 0 rgba(169,44,55,.5); animation: mapPulse 1.8s infinite; }
+.p1 { left: 19%; top: 37%; }
+.p2 { right: 26%; top: 36%; animation-delay: .5s; }
+.p3 { right: 16%; bottom: 27%; animation-delay: 1s; }
+@keyframes mapPulse { 70% { box-shadow: 0 0 0 14px rgba(169,44,55,0); } 100% { box-shadow: 0 0 0 0 rgba(169,44,55,0); } }
+.map-label { position: absolute; font-size: .64rem; font-weight: 800; color: rgba(3,27,43,.7); }
+.map-label.pacific { left: 5%; bottom: 8%; transform: rotate(-90deg); }
+.map-label.city { right: 5%; top: 7%; }
+
+.metrics-panel { padding: 13px; }
+.metric { display: flex; justify-content: space-between; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+.metric:last-child { border-bottom: 0; }
+.metric span { color: var(--muted); font-size: .76rem; }
+.metric strong { font-size: .8rem; color: var(--navy-900); }
+.concept-panel { margin-top: 14px; padding: 14px; }
+.concept-grid { display: grid; grid-template-columns: .75fr 1.15fr 1.15fr 1fr; gap: 10px; margin-top: 12px; }
+.concept-grid > div { padding: 10px; border-radius: 10px; background: var(--white); border: 1px solid var(--line); }
+.concept-grid span { display: block; color: var(--muted); font-size: .68rem; text-transform: uppercase; letter-spacing: .07em; }
+.concept-grid strong, .concept-grid p { display: block; margin: 5px 0 0; font-size: .75rem; line-height: 1.35; }
+
+.team-scoreboard { margin-top: 14px; padding: 14px; }
+.team-row { display: grid; grid-template-columns: 70px 1fr 34px; gap: 10px; align-items: center; margin-top: 10px; }
+.team-name { font-weight: 900; font-size: .78rem; }
+.purple-text { color: var(--purple); } .red-text { color: var(--red); } .blue-text { color: var(--blue); }
+.team-track { height: 9px; background: #e6edf1; }
+.team-fill { height: 100%; width: 0; transition: width .5s ease; }
+.purple-fill { background: var(--purple); } .red-fill { background: var(--red); } .blue-fill { background: var(--blue); }
+
+.active-player { display: flex; align-items: center; gap: 12px; padding-bottom: 13px; border-bottom: 1px solid var(--line); }
+.active-player span, .active-player small { display: block; color: var(--muted); font-size: .72rem; }
+.active-player strong { display: block; margin: 3px 0; }
+.role-brief { margin: 13px 0; padding: 11px; border-radius: 10px; background: #edf3f6; font-size: .78rem; line-height: 1.45; color: #314656; }
+.question-box { font-weight: 800; line-height: 1.45; margin: 14px 0; }
+.options-box { display: grid; gap: 10px; }
+.option-btn {
+  width: 100%;
+  text-align: left;
+  border: 1px solid #cbd8df;
+  border-radius: 12px;
+  padding: 13px;
+  color: var(--ink);
+  background: var(--white);
+  line-height: 1.35;
+  font-size: .82rem;
+  transition: border .15s ease, background .15s ease, transform .15s ease;
+}
+.option-btn:hover { transform: translateY(-1px); border-color: var(--navy-700); background: #f4f9fc; }
+.option-btn:disabled { cursor: default; transform: none; opacity: .75; }
+.feedback-box { margin-top: 13px; padding: 13px; border-radius: 12px; font-size: .8rem; line-height: 1.45; }
+.feedback-box.ideal { background: #e9f5ef; border: 1px solid #a8d0bd; }
+.feedback-box.tendencial { background: #fff5dd; border: 1px solid #e0c77f; }
+.feedback-box.catastrofica { background: #fae9eb; border: 1px solid #d9a5ab; }
+.feedback-box strong { display: block; margin-bottom: 4px; }
+.turn-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
+.hidden { display: none !important; }
+
+.final-grid { display: grid; grid-template-columns: 1.05fr .95fr; gap: 16px; margin-bottom: 16px; }
+.final-grid .card, #finalScreen > .card { padding: 18px; }
+.rank-row {
+  display: grid;
+  grid-template-columns: 32px 1fr auto;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.rank-pos { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: #e6eef2; font-weight: 900; }
+.rank-row:first-child .rank-pos { background: var(--gold-500); color: var(--navy-950); }
+.final-metrics { display: grid; grid-template-columns: repeat(2,1fr); gap: 10px; margin-top: 14px; }
+.final-metric { padding: 14px; border-radius: 12px; background: #f1f6f8; }
+.final-metric span { display: block; color: var(--muted); font-size: .72rem; }
+.final-metric strong { display: block; margin-top: 5px; font-size: 1.15rem; color: var(--navy-900); }
+.table-wrap { overflow: auto; margin-top: 12px; }
+table { width: 100%; border-collapse: collapse; font-size: .76rem; }
+th, td { border-bottom: 1px solid var(--line); padding: 9px; text-align: left; vertical-align: top; }
+th { position: sticky; top: 0; color: var(--white); background: var(--navy-900); }
+.study-guide-card { margin-top: 16px; }
+.study-turn { margin-top: 12px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: #fbfdfe; }
+.study-turn h3 { margin-bottom: 7px; color: var(--navy-900); }
+.study-turn ul { margin: 8px 0 0 18px; padding: 0; }
+.study-turn li { margin: 5px 0; line-height: 1.4; font-size: .84rem; }
+
+@media (max-width: 1250px) {
+  .board-grid { grid-template-columns: 240px 1fr; }
+  .decision-panel { grid-column: 1 / -1; position: static; max-height: none; }
+  .options-box { grid-template-columns: repeat(3,1fr); }
+}
+@media (max-width: 980px) {
+  .lobby-grid, .role-catalog, .final-grid { grid-template-columns: 1fr; }
+  .hero-panel { min-height: auto; }
+  .assignments { grid-template-columns: 1fr; }
+  .board-grid { grid-template-columns: 1fr; }
+  .participants-panel { position: static; max-height: none; }
+  .players-panel-list { grid-template-columns: repeat(2,1fr); }
+  .operational-grid, .concept-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 680px) {
+  .topbar, .section-heading, .turn-header { align-items: stretch; flex-direction: column; }
+  main { padding: 14px; }
+  .brand { align-items: flex-start; }
+  .seal { width: 62px; height: 62px; flex-basis: 62px; font-size: .78rem; }
+  .timer-card { width: 100%; }
+  .players-panel-list, .operational-grid, .concept-grid, .options-box, .final-metrics { grid-template-columns: 1fr; }
+  .assignment-row { grid-template-columns: 1fr; }
+}
+
+#printRoot { display: none; }
+@media print {
+  body { background: white; color: #111; }
+  .app-shell { display: none !important; }
+  #printRoot { display: block !important; }
+  .print-report { font-family: Arial, sans-serif; padding: 18mm; }
+  .print-report h1 { color: #062f4f; border-bottom: 3px solid #c8a94d; padding-bottom: 8px; }
+  .print-report h2 { margin-top: 24px; color: #062f4f; }
+  .print-report h3 { margin-top: 16px; }
+  .print-report table { font-size: 9pt; page-break-inside: auto; }
+  .print-report tr { page-break-inside: avoid; }
+  .print-report .study-turn { page-break-inside: avoid; }
+}
+
+</style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="seal" aria-label="Emblema académico SEMAR">
+          <span>SEMAR</span>
+          <small>CESNAV</small>
+        </div>
+        <div>
+          <p class="kicker">Ejercicio académico · Tabletop War Game</p>
+          <h1>Jefatura de Operaciones Navales · Crisis híbrida en Manzanillo</h1>
+          <p class="subtitle">Diplomado de Análisis de Inteligencia · Asignatura: Análisis de riesgos</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span id="statusPill" class="status-pill">Lobby</span>
+        <button id="resetBtn" class="btn ghost">Reiniciar ejercicio</button>
+      </div>
+    </header>
+
+    <main>
+      <section id="lobbyScreen" class="screen active">
+        <div class="lobby-grid">
+          <article class="hero-panel">
+            <div class="eyebrow">Escenario general</div>
+            <h2>Respuesta del Centro de Mando ante una amenaza híbrida</h2>
+            <p>
+              La Jefatura de Operaciones Navales coordina una crisis escalonada en el puerto de
+              Manzanillo. El ejercicio integra huracán categoría 5, embarcación sospechosa,
+              sabotaje cibernético a infraestructura crítica, robo de metales en contenedores
+              y una fase final de convergencia híbrida.
+            </p>
+            <div class="scenario-strip">
+              <span>Riesgo compuesto</span>
+              <span>JIPOE</span>
+              <span>ISO 31000</span>
+              <span>NIST CSF</span>
+              <span>ISPS</span>
+              <span>Red teaming</span>
+            </div>
+            <div class="mission-box">
+              <strong>Misión académica</strong>
+              <p>Tomar decisiones bajo incertidumbre, justificar supuestos y preservar continuidad, legitimidad y ventaja informativa.</p>
+            </div>
+          </article>
+
+          <aside class="card setup-card">
+            <div class="panel-title">
+              <div>
+                <span class="eyebrow">Configuración</span>
+                <h2>Participantes</h2>
+              </div>
+              <span class="badge">10–15 personas</span>
+            </div>
+
+            <label for="playerCount">Número de participantes</label>
+            <select id="playerCount"></select>
+
+            <div class="inline-actions">
+              <button id="fillNamesBtn" class="btn secondary">Rellenar nombres</button>
+              <button id="clearNamesBtn" class="btn secondary">Limpiar</button>
+            </div>
+
+            <div id="playerNames" class="player-names"></div>
+
+            <button id="startBtn" class="btn primary wide">Iniciar War Game</button>
+            <p class="note">
+              Seis turnos totales. El turno 1 asigna roles únicos; los turnos 2–6 presentan
+              decisiones diferentes para cada participante. El cronómetro de 60 segundos no bloquea.
+            </p>
+          </aside>
+        </div>
+      </section>
+
+      <section id="roleScreen" class="screen">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">Turno 1 de 6</span>
+            <h2>Asignación de roles únicos</h2>
+            <p>Ningún participante puede repetir rol. El banco de preguntas se vincula al rol seleccionado.</p>
+          </div>
+          <div class="team-legend">
+            <span class="team-dot purple"></span>Purple
+            <span class="team-dot red"></span>Red
+            <span class="team-dot blue"></span>Blue
+          </div>
+        </div>
+
+        <div class="card toolbar">
+          <button id="autoRolesBtn" class="btn secondary">Asignar balanceado</button>
+          <button id="shuffleRolesBtn" class="btn secondary">Mezclar roles</button>
+          <button id="confirmRolesBtn" class="btn primary">Confirmar roles</button>
+        </div>
+
+        <div class="role-catalog">
+          <div class="card role-group purple-card">
+            <div class="panel-title"><h3>Purple team · Fusión y CTI</h3><span>5 roles</span></div>
+            <div id="purpleRoleList" class="role-list"></div>
+          </div>
+          <div class="card role-group red-card">
+            <div class="panel-title"><h3>Red team · Adversario y desafío</h3><span>5 roles</span></div>
+            <div id="redRoleList" class="role-list"></div>
+          </div>
+          <div class="card role-group blue-card">
+            <div class="panel-title"><h3>Blue team · Defensa y continuidad</h3><span>5 roles</span></div>
+            <div id="blueRoleList" class="role-list"></div>
+          </div>
+        </div>
+
+        <div class="card assignments-card">
+          <div class="panel-title">
+            <h2>Asignación individual</h2>
+            <span id="assignmentCount">0 participantes</span>
+          </div>
+          <div id="roleAssignments" class="assignments"></div>
+          <p id="roleWarning" class="warning"></p>
+        </div>
+      </section>
+
+      <section id="boardScreen" class="screen">
+        <div class="board-grid">
+          <aside class="card participants-panel">
+            <div class="panel-title">
+              <h2>Participantes</h2>
+              <span id="playerProgress">0 / 0</span>
+            </div>
+            <div id="playersPanel" class="players-panel-list"></div>
+            <div class="score-summary">
+              <span>Puntaje acumulado</span>
+              <strong id="totalScore">0</strong>
+            </div>
+          </aside>
+
+          <section class="card command-center">
+            <div class="turn-header">
+              <div>
+                <span id="turnBadge" class="eyebrow">Turno 2 de 6</span>
+                <h2 id="turnTitle">—</h2>
+                <p id="turnNarrative">—</p>
+              </div>
+              <div id="timerCard" class="timer-card">
+                <span>Presión de decisión</span>
+                <strong id="timerText">01:00</strong>
+                <div class="timer-track"><div id="timerFill"></div></div>
+                <small id="timerHint">El tiempo no bloquea la respuesta.</small>
+              </div>
+            </div>
+
+            <div class="injection-card">
+              <div class="injection-label">INYECCIÓN DEL CONTROL</div>
+              <p id="turnInjection">—</p>
+            </div>
+
+            <div class="operational-grid">
+              <div class="situation-map">
+                <div class="map-title">
+                  <h3>Situación operacional · Manzanillo</h3>
+                  <span id="phaseBadge">Preparación</span>
+                </div>
+                <div class="port-map" aria-label="Mapa esquemático del puerto">
+                  <div class="ocean"></div>
+                  <div class="coast"></div>
+                  <div class="port-zone terminal-a">Terminal A</div>
+                  <div class="port-zone terminal-b">Terminal B</div>
+                  <div class="port-zone command-node">Mando</div>
+                  <div class="port-zone fuel-node">Energía</div>
+                  <div class="track-line one"></div>
+                  <div class="track-line two"></div>
+                  <div id="mapPulse1" class="map-pulse p1"></div>
+                  <div id="mapPulse2" class="map-pulse p2"></div>
+                  <div id="mapPulse3" class="map-pulse p3"></div>
+                  <div class="map-label pacific">Océano Pacífico</div>
+                  <div class="map-label city">Manzanillo</div>
+                </div>
+              </div>
+
+              <div class="metrics-panel">
+                <div class="panel-title"><h3>Indicadores</h3><span id="riskState">Vigilancia</span></div>
+                <div class="metric"><span>Continuidad portuaria</span><strong id="continuityMetric">82%</strong></div>
+                <div class="metric"><span>Conciencia situacional</span><strong id="awarenessMetric">Media</strong></div>
+                <div class="metric"><span>Confianza institucional</span><strong id="trustMetric">Alta</strong></div>
+                <div class="metric"><span>Exposición híbrida</span><strong id="exposureMetric">Moderada</strong></div>
+              </div>
+            </div>
+
+            <div class="concept-panel">
+              <div class="panel-title">
+                <h3>Inyección académica</h3>
+                <span>Definición · Método · Tip</span>
+              </div>
+              <div class="concept-grid">
+                <div><span>Concepto</span><strong id="conceptName">—</strong></div>
+                <div><span>Definición</span><p id="conceptDefinition">—</p></div>
+                <div><span>Aplicación</span><p id="conceptMethod">—</p></div>
+                <div><span>Tip analítico</span><p id="conceptTip">—</p></div>
+              </div>
+            </div>
+
+            <div class="team-scoreboard">
+              <div class="panel-title"><h3>Marcador por equipo</h3><span id="teamLeader">Empate</span></div>
+              <div class="team-row">
+                <div class="team-name purple-text">Purple</div>
+                <div class="team-track"><div id="purpleBar" class="team-fill purple-fill"></div></div>
+                <strong id="purpleScore">0</strong>
+              </div>
+              <div class="team-row">
+                <div class="team-name red-text">Red</div>
+                <div class="team-track"><div id="redBar" class="team-fill red-fill"></div></div>
+                <strong id="redScore">0</strong>
+              </div>
+              <div class="team-row">
+                <div class="team-name blue-text">Blue</div>
+                <div class="team-track"><div id="blueBar" class="team-fill blue-fill"></div></div>
+                <strong id="blueScore">0</strong>
+              </div>
+            </div>
+          </section>
+
+          <aside class="card decision-panel">
+            <div class="active-player">
+              <div id="activeAvatar" class="avatar">—</div>
+              <div>
+                <span>En decisión</span>
+                <strong id="activeName">—</strong>
+                <small id="activeRole">—</small>
+              </div>
+            </div>
+
+            <div id="roleBrief" class="role-brief"></div>
+            <div id="questionBox" class="question-box"></div>
+            <div id="optionsBox" class="options-box"></div>
+            <div id="feedbackBox" class="feedback-box hidden"></div>
+
+            <div class="turn-actions">
+              <button id="nextPlayerBtn" class="btn secondary hidden">Siguiente participante</button>
+              <button id="nextTurnBtn" class="btn primary hidden">Siguiente turno</button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section id="finalScreen" class="screen">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">Cierre del ejercicio</span>
+            <h2>Resultados y guía de estudio</h2>
+            <p>Ranking individual, desempeño por equipo, decisiones adoptadas y conceptos revisados.</p>
+          </div>
+          <div class="inline-actions">
+            <button id="downloadPdfBtn" class="btn primary">Descargar PDF</button>
+            <button id="downloadJsonBtn" class="btn secondary">Exportar JSON</button>
+          </div>
+        </div>
+
+        <div class="final-grid">
+          <div class="card">
+            <div class="panel-title"><h2>Ranking final</h2><span id="winner">—</span></div>
+            <div id="finalRanking"></div>
+          </div>
+          <div class="card">
+            <div class="panel-title"><h2>Resumen ejecutivo</h2><span>JON · Manzanillo</span></div>
+            <div id="finalMetrics" class="final-metrics"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="panel-title"><h2>Auditoría de decisiones</h2><span>Por participante y turno</span></div>
+          <div id="breakdownTable" class="table-wrap"></div>
+        </div>
+
+        <div class="card study-guide-card">
+          <div class="panel-title"><h2>Guía de estudio generada</h2><span>Conceptos inyectados</span></div>
+          <div id="studyGuide"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <template id="printTemplate">
+    <section class="print-report">
+      <h1>SEMAR · War Game de riesgo e inteligencia</h1>
+      <p>Jefatura de Operaciones Navales · Crisis híbrida en Manzanillo</p>
+      <div id="printContent"></div>
+    </section>
+  </template>
+
+  <script>
+(() => {
+  "use strict";
+
+  const TEAM_LABELS = { purple: "Purple team", red: "Red team", blue: "Blue team" };
+  const TURN_SECONDS = 60;
+
+  const roles = [
+    { id:"p1", team:"purple", name:"Analista CTI naval", brief:"Fusiona telemetría, contexto adversario e indicadores de campaña." },
+    { id:"p2", team:"purple", name:"Analista SOC marítimo", brief:"Prioriza señales técnicas y continuidad de los sistemas de mando." },
+    { id:"p3", team:"purple", name:"Analista de riesgos", brief:"Integra probabilidad, impacto, vulnerabilidades y tratamientos." },
+    { id:"p4", team:"purple", name:"Oficial de enlace interinstitucional", brief:"Coordina intercambio, salvaguardas y deconfliction entre dependencias." },
+    { id:"p5", team:"purple", name:"Analista JIPOE/MDA", brief:"Estructura el ambiente operacional y los cursos de acción adversarios." },
+
+    { id:"r1", team:"red", name:"Red team estratégico", brief:"Desafía supuestos del mando y modela objetivos adversarios plausibles." },
+    { id:"r2", team:"red", name:"Analista de engaño y desinformación", brief:"Explora narrativas, señuelos y efectos sobre legitimidad y decisión." },
+    { id:"r3", team:"red", name:"Analista de amenaza interna", brief:"Evalúa acceso privilegiado, colusión y oportunidades de sabotaje." },
+    { id:"r4", team:"red", name:"Analista de logística ilícita", brief:"Modela rutas, facilitadores y patrones de ocultamiento de carga." },
+    { id:"r5", team:"red", name:"Analista de COA adversario", brief:"Compara el curso más probable y el más peligroso del adversario." },
+
+    { id:"b1", team:"blue", name:"Oficial de operaciones navales", brief:"Convierte inteligencia en decisiones, prioridades y maniobra operacional." },
+    { id:"b2", team:"blue", name:"Coordinador de continuidad portuaria", brief:"Protege funciones críticas, redundancias y recuperación escalonada." },
+    { id:"b3", team:"blue", name:"Responsable de ciberdefensa OT", brief:"Contiene afectaciones IT/OT sin provocar daños operacionales secundarios." },
+    { id:"b4", team:"blue", name:"Oficial de seguridad portuaria", brief:"Integra medidas ISPS, control de accesos y protección de instalaciones." },
+    { id:"b5", team:"blue", name:"Oficial de comunicación de crisis", brief:"Preserva confianza, coherencia informativa y disciplina de vocerías." }
+  ];
+
+  const turnData = [
+    {
+      turn: 2,
+      title: "Huracán categoría 5",
+      narrative: "El ciclón incrementa velocidad y cambia ligeramente su trayectoria. La ventana de preparación se reduce y el puerto mantiene operaciones parciales.",
+      injection: "Meteorología naval estima impacto directo probable en 14 horas. Dos terminales solicitan continuar carga prioritaria; una subestación presenta mantenimiento diferido.",
+      phase: "Riesgo compuesto",
+      metrics: { continuity:"76%", awareness:"Media", trust:"Alta", exposure:"Alta" },
+      concept: {
+        name:"Riesgo compuesto",
+        definition:"Interacción de amenazas simultáneas o encadenadas cuyos efectos combinados superan la suma de cada evento aislado.",
+        method:"ISO 31000: definir contexto, identificar interdependencias, valorar consecuencias y seleccionar tratamientos escalonados.",
+        tip:"No evalúe el huracán aislado: pregunte qué vulnerabilidad tecnológica, humana o logística amplifica sus efectos."
+      }
+    },
+    {
+      turn: 3,
+      title: "Embarcación sospechosa",
+      narrative: "Durante la aproximación del huracán, una embarcación menor altera su patrón de navegación y mantiene comunicaciones discontinuas.",
+      injection: "El blanco apaga AIS por intervalos, navega cerca de un área restringida y coincide con reportes no confirmados de trasbordo nocturno.",
+      phase: "Ambigüedad marítima",
+      metrics: { continuity:"68%", awareness:"Media-baja", trust:"Media-alta", exposure:"Alta" },
+      concept: {
+        name:"Indicadores y advertencias",
+        definition:"Señales observables que, al combinarse, permiten anticipar cambios relevantes en la intención, capacidad o preparación de un actor.",
+        method:"Construir una matriz indicador–umbral–fuente–responsable y definir qué combinación activa una decisión.",
+        tip:"Un indicador aislado rara vez confirma una hipótesis; busque patrón, secuencia y consistencia multifuente."
+      }
+    },
+    {
+      turn: 4,
+      title: "Sabotaje cibernético a infraestructura crítica",
+      narrative: "Se detectan inconsistencias simultáneas en sistemas administrativos y de control industrial vinculados con acceso, energía y movimiento de carga.",
+      injection: "El SOC observa credenciales válidas usadas fuera de patrón. Un operador reporta cambios en pantallas HMI, pero los sensores físicos no coinciden plenamente.",
+      phase: "Convergencia IT/OT",
+      metrics: { continuity:"51%", awareness:"Baja", trust:"Media", exposure:"Crítica" },
+      concept: {
+        name:"NIST CSF + seguridad OT",
+        definition:"Marco para gobernar, identificar, proteger, detectar, responder y recuperar funciones cibernéticas, adaptado a restricciones operacionales.",
+        method:"Priorizar funciones críticas, aislar con cautela, preservar telemetría y validar estado físico antes de ejecutar acciones disruptivas.",
+        tip:"En OT, apagar o aislar sin análisis puede generar más impacto que el incidente original."
+      }
+    },
+    {
+      turn: 5,
+      title: "Robo coordinado de metales",
+      narrative: "La revisión de manifiestos revela diferencias en varios contenedores con metales de alto valor. Las anomalías atraviesan más de una terminal.",
+      injection: "Sellos aparentemente válidos, cambios de última hora y cámaras sin evidencia concluyente sugieren manipulación documental o participación interna.",
+      phase: "Amenaza interna y logística",
+      metrics: { continuity:"47%", awareness:"Media-baja", trust:"Media-baja", exposure:"Crítica" },
+      concept: {
+        name:"Hipótesis en competencia",
+        definition:"Comparación disciplinada de explicaciones alternativas mediante evidencia consistente e inconsistente, evitando confirmar prematuramente una sola narrativa.",
+        method:"Definir hipótesis rivales, registrar evidencia diagnóstica y buscar activamente datos que puedan refutar cada explicación.",
+        tip:"La hipótesis más intuitiva no siempre es la más robusta; valore la evidencia que discrimina entre alternativas."
+      }
+    },
+    {
+      turn: 6,
+      title: "Crisis híbrida integrada",
+      narrative: "Los cuatro eventos comienzan a mostrar vínculos parciales. El mando debe decidir sin certeza plena y bajo presión pública, logística y política.",
+      injection: "Surge una narrativa viral que acusa encubrimiento. Una fuente aliada comparte inteligencia con caveats y solicita una decisión coordinada en menos de una hora.",
+      phase: "Decisión del mando",
+      metrics: { continuity:"43%", awareness:"Media", trust:"Baja", exposure:"Crítica" },
+      concept: {
+        name:"Decision support",
+        definition:"Productos y procesos que convierten análisis en opciones comparables, riesgos explícitos, umbrales y responsabilidades de ejecución.",
+        method:"Presentar BLUF, supuestos, COAs, trade-offs, riesgo residual, indicadores y puntos de decisión.",
+        tip:"Una recomendación es accionable cuando define quién hace qué, con qué recursos, bajo qué umbral y con qué alternativa."
+      }
+    }
+  ];
+
+  const q = (question, ideal, tendencial, catastrofica, explanation) => ({
+    question,
+    options: [
+      { text: ideal, score: 3, type:"ideal" },
+      { text: tendencial, score: 1, type:"tendencial" },
+      { text: catastrofica, score: 0, type:"catastrofica" }
+    ],
+    explanation
+  });
+
+  const questionBank = {
+    p1: [
+      q("¿Qué producto CTI aporta mayor valor inmediato ante el huracán?",
+        "Un panorama de dependencias críticas con indicadores de explotación oportunista.",
+        "Una lista priorizada de vulnerabilidades conocidas en activos portuarios.",
+        "Un catálogo histórico de grupos que han atacado puertos en otros países.",
+        "La decisión ideal conecta amenaza ambiental con posibles acciones adversarias y dependencias de misión."),
+      q("¿Cómo debe tratarse el apagado intermitente de AIS?",
+        "Como indicador ambiguo que exige corroboración multifuente y umbrales.",
+        "Como señal suficiente para elevar la embarcación a amenaza probable.",
+        "Como anomalía técnica sin relación operativa hasta tener atribución.",
+        "El AIS aporta señal, no certeza; debe integrarse con patrón, contexto y fuentes adicionales."),
+      q("¿Qué prioriza CTI ante credenciales válidas y HMI inconsistentes?",
+        "Relacionar identidad, telemetría y estado físico antes de atribuir.",
+        "Buscar primero malware conocido en los equipos administrativos.",
+        "Bloquear todas las cuentas privilegiadas para detener persistencia.",
+        "La correlación entre identidad, actividad y realidad física evita conclusiones prematuras y daños operacionales."),
+      q("¿Qué dato discrimina mejor entre robo externo e insider?",
+        "La coincidencia temporal entre cambios autorizados y pérdida de trazabilidad.",
+        "El valor económico agregado de los metales faltantes.",
+        "La existencia de mercados ilícitos para ese tipo de carga.",
+        "La evidencia diagnóstica debe distinguir hipótesis, no solo describir el contexto."),
+      q("¿Qué debe incluir el INTSUM final?",
+        "Juicios clave, confianza, alternativas, indicadores y decisión requerida.",
+        "Cronología detallada, anexos técnicos y todas las fuentes disponibles.",
+        "Una narrativa única, breve y sin incertidumbres para evitar confusión.",
+        "El producto ejecutivo debe preservar incertidumbre relevante y orientar una decisión concreta.")
+    ],
+    p2: [
+      q("¿Qué monitoreo debe reforzarse antes del impacto meteorológico?",
+        "Telemetría de servicios críticos y sus dependencias operacionales.",
+        "Alertas de disponibilidad de todos los activos inventariados.",
+        "Eventos de autenticación únicamente en sistemas expuestos a internet.",
+        "La prioridad es vigilar funciones de misión y relaciones de dependencia, no volumen indiscriminado."),
+      q("¿Qué señal merece mayor escalamiento en esta fase?",
+        "Convergencia entre anomalía marítima y cambios de acceso portuario.",
+        "Pérdida temporal de AIS en una zona con mala cobertura.",
+        "Incremento general de intentos fallidos de inicio de sesión.",
+        "La convergencia de dominios suele ser más diagnóstica que una anomalía aislada."),
+      q("¿Qué decisión del SOC es más prudente ante HMI discordantes?",
+        "Validar sensores físicos, segmentar selectivamente y preservar evidencia.",
+        "Desconectar de inmediato la red OT para impedir propagación.",
+        "Mantener operación mientras se completa un análisis forense integral.",
+        "La respuesta ideal reduce riesgo sin sustituir validación operacional por una reacción automática."),
+      q("¿Qué correlación es más útil para el robo de contenedores?",
+        "Identidad, cambios de manifiesto, cámaras, sellos y ventanas de acceso.",
+        "Valor de carga, ubicación final y turno del personal de seguridad.",
+        "Alertas del SIEM y registros de red de la terminal afectada.",
+        "El análisis debe integrar evidencia digital, física y de proceso."),
+      q("¿Qué métrica debe reportarse al mando?",
+        "Cobertura de funciones críticas y tiempo para detectar cambios relevantes.",
+        "Número total de alertas investigadas durante el ejercicio.",
+        "Porcentaje de eventos cerrados automáticamente por las herramientas.",
+        "Las métricas de misión superan a las métricas de actividad.")
+    ],
+    p3: [
+      q("¿Cuál es el tratamiento inicial más defendible?",
+        "Reducir exposición crítica y preparar continuidad por umbrales.",
+        "Transferir operaciones a terceros mientras se precisa la trayectoria.",
+        "Aceptar el riesgo hasta contar con pronóstico meteorológico definitivo.",
+        "ISO 31000 favorece tratamientos proporcionales al contexto y revisables por nueva información."),
+      q("¿Cómo debe valorarse la embarcación sospechosa?",
+        "Por escenarios, evidencia, incertidumbre y consecuencias de error.",
+        "Por probabilidad estimada a partir de incidentes históricos similares.",
+        "Por impacto máximo, dado que la intención aún no es observable.",
+        "La valoración equilibrada combina plausibilidad, impacto y costo de decisiones equivocadas."),
+      q("¿Qué riesgo residual debe declararse tras contener el incidente?",
+        "Pérdida parcial de visibilidad y posible persistencia en dependencias.",
+        "La probabilidad de un segundo ataque con la misma técnica.",
+        "El impacto reputacional total si se confirma una intrusión.",
+        "El riesgo residual describe lo que permanece después de controles, no solo futuros ataques posibles."),
+      q("¿Qué control reduce mejor el riesgo de manipulación logística?",
+        "Segregación de funciones y verificación independiente de cambios críticos.",
+        "Mayor vigilancia física en las zonas de almacenamiento temporal.",
+        "Revisión posterior de todos los manifiestos con diferencias económicas.",
+        "El control ideal actúa sobre la oportunidad de abuso y aumenta trazabilidad."),
+      q("¿Cómo presentar el riesgo integrado?",
+        "Escenarios, supuestos, controles, residual y umbrales de escalamiento.",
+        "Matriz única de probabilidad e impacto con promedio consolidado.",
+        "Lista de amenazas ordenada por severidad técnica y costo estimado.",
+        "El mando necesita ver evolución, tratamientos y decisiones, no un promedio que oculte interdependencias.")
+    ],
+    p4: [
+      q("¿Qué intercambio debe acordarse antes del huracán?",
+        "Datos mínimos, responsables, caveats, tiempos y canal alterno.",
+        "Acceso recíproco a plataformas para acelerar la coordinación.",
+        "Envío libre de reportes mientras dure la emergencia.",
+        "Compartir con rapidez exige reglas de propósito, manejo y continuidad."),
+      q("¿Qué salvaguarda aplica a inteligencia aliada sensible?",
+        "Respetar origen, propósito, caveats y restricción a terceros.",
+        "Sanitizar la fuente y distribuir el contenido a todas las unidades.",
+        "Transformar el reporte en evaluación propia para eliminar restricciones.",
+        "La procedencia y las restricciones sobreviven a la redistribución o reformulación."),
+      q("¿Qué coordinación evita acciones contrapuestas en IT/OT?",
+        "Un mando de incidente con autoridad, enlaces y decisión registrada.",
+        "Reuniones paralelas por especialidad con reportes al cierre.",
+        "Una mesa técnica que recomiende, sin modificar cadenas de mando.",
+        "La coordinación efectiva necesita autoridad, funciones y trazabilidad de decisiones."),
+      q("¿Qué evidencia debe preservarse para cooperación judicial?",
+        "Originales, hashes, custodios, transferencias y propósito de acceso.",
+        "Copias de trabajo, bitácoras y resumen firmado por el analista.",
+        "Capturas de pantalla con fecha y validación del responsable operativo.",
+        "La cadena de custodia exige integridad y trazabilidad continua."),
+      q("¿Qué intercambio aporta mayor valor en la fase final?",
+        "Indicadores accionables y límites de uso vinculados a decisiones.",
+        "Todos los informes disponibles para ampliar la base analítica.",
+        "Conclusiones consolidadas sin caveats para facilitar coordinación.",
+        "El valor está en relevancia y uso autorizado, no en volumen ni simplificación indebida.")
+    ],
+    p5: [
+      q("¿Qué variable del ambiente operacional domina inicialmente?",
+        "Interdependencia entre clima, energía, accesos y continuidad.",
+        "Trayectoria meteorológica y capacidad de evacuación portuaria.",
+        "Disponibilidad de unidades navales para apoyo de emergencia.",
+        "JIPOE debe identificar relaciones que condicionan todas las opciones."),
+      q("¿Qué define mejor el área de interés de la embarcación?",
+        "Zonas, rutas y actores capaces de afectar la misión indirectamente.",
+        "El espacio marítimo dentro del alcance inmediato de sensores propios.",
+        "La franja donde podría ejecutarse una interdicción conforme a reglas.",
+        "El área de interés supera el área de operaciones e incluye influencias indirectas."),
+      q("¿Qué COA adversario debe compararse primero?",
+        "El más probable y el más peligroso, con indicadores diferenciadores.",
+        "El que combine mayor capacidad técnica y mayor impacto potencial.",
+        "El que explique simultáneamente todas las anomalías observadas.",
+        "La doctrina compara plausibilidad y peligrosidad sin forzar una explicación totalizante."),
+      q("¿Qué patrón apoya una hipótesis de operación coordinada?",
+        "Secuencia de accesos, manipulación documental y ventanas logísticas.",
+        "Concentración de pérdidas en metales de alto valor estratégico.",
+        "Coincidencia de varios incidentes durante una emergencia mayor.",
+        "Una secuencia operacional aporta más que una simple coincidencia temporal."),
+      q("¿Qué salida JIPOE ayuda al briefing?",
+        "COAs, indicadores, puntos de decisión y efectos sobre la misión.",
+        "Descripción completa del ambiente, actores y capacidades observadas.",
+        "Mapa de amenazas ordenado por alcance y peligrosidad máxima.",
+        "El producto debe conectar ambiente y adversario con decisiones.")
+    ],
+    r1: [
+      q("¿Qué supuesto del mando conviene desafiar primero?",
+        "Que la emergencia climática y la actividad hostil son independientes.",
+        "Que el pronóstico del huracán conservará suficiente precisión.",
+        "Que las terminales cumplirán voluntariamente las restricciones.",
+        "El red team busca supuestos estructurales cuya falsedad cambia varias decisiones."),
+      q("¿Qué sesgo puede dominar la lectura de la embarcación?",
+        "Cierre prematuro sobre intención hostil por acumulación de anomalías.",
+        "Normalización de desviaciones por experiencia previa en la zona.",
+        "Anclaje en la primera fuente que reportó apagado de AIS.",
+        "Los tres son posibles, pero el cierre prematuro compromete la comparación de hipótesis."),
+      q("¿Qué efecto adversario podría explotar la respuesta cibernética?",
+        "Provocar una contención excesiva que degrade continuidad y confianza.",
+        "Mantener persistencia técnica para obtener acceso de largo plazo.",
+        "Desviar al SOC con alertas mientras extrae información administrativa.",
+        "Una operación híbrida puede buscar que la defensa produzca por sí misma el efecto deseado."),
+      q("¿Qué hipótesis alternativa debe conservarse?",
+        "Fraude documental oportunista sin coordinación central plena.",
+        "Operación criminal integrada con apoyo interno y cibernético.",
+        "Sustracción física ejecutada por un grupo externo especializado.",
+        "La hipótesis alternativa ideal evita convertir correlación parcial en mando centralizado no probado."),
+      q("¿Qué prueba de estrés aplicar al COA recomendado?",
+        "Evaluar cómo falla bajo información falsa, retrasos y reacción pública.",
+        "Calcular si conserva recursos suficientes para un segundo incidente.",
+        "Compararlo con el COA más peligroso del adversario identificado.",
+        "El stress test debe someter la decisión a fricción e incertidumbre, no solo a capacidad nominal.")
+    ],
+    r2: [
+      q("¿Qué narrativa hostil tendría mayor tracción inicial?",
+        "Autoridad incapaz que privilegia carga sobre seguridad humana.",
+        "Ataque extranjero dirigido contra infraestructura estratégica.",
+        "Encubrimiento de un accidente causado por mantenimiento deficiente.",
+        "La primera narrativa aprovecha hechos visibles, emociones y una tensión ya existente."),
+      q("¿Qué indicador sugiere una campaña de influencia coordinada?",
+        "Narrativas convergentes, sincronía, amplificación y activos reutilizados.",
+        "Aumento súbito de publicaciones negativas sobre la autoridad marítima.",
+        "Difusión de imágenes antiguas presentadas como evidencia reciente.",
+        "La coordinación se infiere por patrones de comportamiento, no solo por contenido falso."),
+      q("¿Cómo debe modelarse el objetivo informativo del sabotaje?",
+        "Debilitar confianza y forzar decisiones operacionales costosas.",
+        "Ocultar la identidad técnica del actor responsable del acceso.",
+        "Maximizar cobertura mediática del fallo en infraestructura crítica.",
+        "El objetivo híbrido suele ser conductual y estratégico, no meramente comunicacional."),
+      q("¿Qué respuesta pública sería más explotable?",
+        "Negar vínculos antes de completar la verificación multifuente.",
+        "Admitir incertidumbre y prometer actualizaciones con horario fijo.",
+        "Confirmar incidentes separados sin explicar la investigación conjunta.",
+        "Una negación prematura puede destruir credibilidad cuando emerge nueva evidencia."),
+      q("¿Qué contramedida reduce espacio de manipulación?",
+        "Mensajes verificables, vocería única, cadence y corrección transparente.",
+        "Publicar la mayor cantidad posible de evidencia para demostrar control.",
+        "Responder de inmediato a cada versión con una refutación individual.",
+        "La disciplina informativa supera al volumen reactivo.")
+    ],
+    r3: [
+      q("¿Qué condición aumenta más la oportunidad insider?",
+        "Acceso ampliado por emergencia con supervisión y registros debilitados.",
+        "Rotación acelerada de turnos y presión por continuidad operativa.",
+        "Dependencia de personal externo para mantenimiento especializado.",
+        "La combinación de privilegio ampliado y menor trazabilidad crea oportunidad directa."),
+      q("¿Qué indicador es más diagnóstico de colusión?",
+        "Excepciones repetidas que benefician la misma secuencia logística.",
+        "Accesos fuera de horario realizados por cuentas autorizadas.",
+        "Errores de captura concentrados en una misma terminal.",
+        "La repetición funcionalmente útil distingue mejor colusión de error o fatiga."),
+      q("¿Qué abuso debe contemplarse con credenciales válidas?",
+        "Uso legítimo aparente para alterar procesos sin disparar controles.",
+        "Escalamiento técnico hasta obtener privilegios administrativos.",
+        "Extracción masiva de información de manifiestos y accesos.",
+        "El insider puede operar dentro de autorizaciones formales y abusar del proceso."),
+      q("¿Qué control detectaría antes la manipulación?",
+        "Reconciliación independiente entre autorización, ejecución y evidencia física.",
+        "Monitoreo continuo de usuarios privilegiados en sistemas logísticos.",
+        "Revisión aleatoria de contenedores seleccionados por valor económico.",
+        "La reconciliación cruza dominios y reduce dependencia de un solo registro."),
+      q("¿Qué advertencia debe elevarse al mando?",
+        "Persisten accesos confiables cuya intención no puede inferirse del privilegio.",
+        "Existe alta probabilidad de participación interna por uso de cuentas válidas.",
+        "No puede descartarse que el atacante conserve credenciales administrativas.",
+        "La formulación ideal evita confundir autenticación válida con conducta legítima o culpabilidad.")
+    ],
+    r4: [
+      q("¿Qué vulnerabilidad logística es más explotable durante el huracán?",
+        "Excepciones operativas con verificación reducida y alta presión temporal.",
+        "Acumulación de contenedores por suspensión parcial de movimientos.",
+        "Dependencia de transportistas externos para reubicar carga prioritaria.",
+        "Las excepciones bajo presión permiten desviar procesos con apariencia legítima."),
+      q("¿Qué patrón marítimo puede apoyar una ruta ilícita?",
+        "Encuentros breves, cambios de velocidad y coincidencia con ventanas terrestres.",
+        "Navegación sin AIS cerca de un área de fondeo autorizada.",
+        "Variación de rumbo seguida de retorno a una ruta comercial conocida.",
+        "La sincronía mar-tierra aporta mayor capacidad explicativa que una anomalía aislada."),
+      q("¿Qué efecto del ciberincidente facilita el robo?",
+        "Pérdida de integridad en registros y reconciliación entre sistemas.",
+        "Indisponibilidad de cámaras y controles electrónicos de acceso.",
+        "Saturación del SOC con eventos sin relación logística aparente.",
+        "La integridad degradada permite crear versiones administrativas plausibles del movimiento físico."),
+      q("¿Qué evidencia puede revelar facilitadores?",
+        "Reutilización de rutas, excepciones y relaciones entre actores.",
+        "Coincidencia de personal en los turnos donde ocurrió la pérdida.",
+        "Llamadas y mensajes cercanos al momento del movimiento de carga.",
+        "Las redes persistentes se observan mejor por patrones repetidos que por coincidencias únicas."),
+      q("¿Qué interrupción defensiva afecta más al esquema ilícito?",
+        "Romper la sincronía entre autorización, acceso físico y transporte.",
+        "Aumentar inspección sobre contenedores con metales de alto valor.",
+        "Suspender temporalmente todos los cambios de manifiestos de carga.",
+        "La sincronía es un requisito del proceso ilícito y puede atacarse sin paralizar todo el puerto.")
+    ],
+    r5: [
+      q("¿Cuál es el COA adversario más probable en la primera fase?",
+        "Explotar la emergencia para ampliar acceso y preparar acciones posteriores.",
+        "Provocar de inmediato una interrupción total antes del impacto del huracán.",
+        "Concentrar recursos en ocultar la embarcación y evitar detección marítima.",
+        "El curso probable favorece preparación gradual bajo cobertura de la emergencia."),
+      q("¿Cuál podría ser el COA más peligroso?",
+        "Usar la embarcación como señuelo mientras compromete funciones portuarias.",
+        "Introducir carga ilícita aprovechando la reducción de vigilancia costera.",
+        "Ejecutar una acción violenta contra una instalación durante la evacuación.",
+        "El señuelo combinado con sabotaje puede degradar percepción y respuesta en varios dominios."),
+      q("¿Qué reacción defensiva anticiparía el adversario?",
+        "Centralización apresurada, aislamiento técnico y reasignación de vigilancia.",
+        "Incremento de patrullaje marítimo y revisión de accesos de emergencia.",
+        "Suspensión de operaciones en las terminales de mayor riesgo.",
+        "El adversario modela patrones institucionales completos, no una medida aislada."),
+      q("¿Qué COA explica mejor el robo múltiple?",
+        "Manipulación distribuida con facilitadores y control parcial del proceso.",
+        "Sustracción centralizada ejecutada durante una única ventana crítica.",
+        "Desvíos independientes realizados por actores oportunistas sin coordinación.",
+        "La dispersión con patrones comunes sugiere coordinación parcial, no necesariamente control total."),
+      q("¿Qué indicador separa oportunidad criminal de campaña híbrida?",
+        "Acciones orientadas a degradar decisiones además de obtener beneficio.",
+        "Uso simultáneo de medios físicos, cibernéticos e informativos.",
+        "Persistencia de actividad después de asegurar la ganancia económica.",
+        "El criterio central es el efecto buscado sobre capacidad y conducta del mando.")
+    ],
+    b1: [
+      q("¿Qué decisión operacional debe tomarse primero?",
+        "Definir umbrales de cierre y preservar funciones críticas con redundancia.",
+        "Ordenar cierre preventivo total antes de perder la ventana meteorológica.",
+        "Mantener operación hasta confirmar impacto directo en la zona portuaria.",
+        "La opción ideal equilibra continuidad y protección mediante criterios previamente acordados."),
+      q("¿Cómo emplear medios ante la embarcación sospechosa?",
+        "Escalar vigilancia y preparar interdicción según indicadores y reglas.",
+        "Interceptar de inmediato para impedir aproximación a infraestructura.",
+        "Mantener seguimiento discreto hasta confirmar intención y carga.",
+        "La respuesta gradual conserva iniciativa sin convertir ambigüedad en inacción o escalamiento prematuro."),
+      q("¿Qué prioridad dar al incidente IT/OT?",
+        "Proteger funciones de misión y validar efectos antes de maniobrar sistemas.",
+        "Recuperar visibilidad técnica completa antes de modificar la operación.",
+        "Aislar los segmentos afectados y transferir control a procedimientos manuales.",
+        "La prioridad es el efecto de misión, con decisiones técnicas subordinadas a seguridad operacional."),
+      q("¿Qué orden reduce riesgo del robo sin paralizar el puerto?",
+        "Congelar cambios críticos, reconciliar evidencia y operar por excepciones autorizadas.",
+        "Suspender movimientos de contenedores hasta completar inventario físico.",
+        "Concentrar inspecciones en cargas de alto valor y rutas ya identificadas.",
+        "La opción ideal restringe el vector de manipulación y mantiene continuidad controlada."),
+      q("¿Qué debe solicitar el mando en el briefing final?",
+        "Tres COAs comparables, riesgo residual, triggers y responsables.",
+        "Una recomendación única respaldada por el consenso interinstitucional.",
+        "El escenario más peligroso y los recursos máximos para neutralizarlo.",
+        "La decisión requiere alternativas y condiciones de ejecución, no una sola narrativa.")
+    ],
+    b2: [
+      q("¿Qué función debe conservarse aun con cierre parcial?",
+        "Mando, energía segura, comunicaciones y trazabilidad mínima de carga.",
+        "Operación de terminales prioritarias y acceso de transportistas esenciales.",
+        "Servicios administrativos necesarios para reanudar operaciones rápidamente.",
+        "La continuidad se centra en funciones vitales y capacidad de recuperación."),
+      q("¿Qué redundancia es más útil ante el riesgo marítimo?",
+        "Canales alternos de vigilancia, comunicación y autorización operativa.",
+        "Duplicar personal en accesos y reforzar patrullaje en áreas restringidas.",
+        "Mantener sistemas de respaldo activos para registrar cada movimiento.",
+        "La redundancia debe cubrir funciones, no solo componentes semejantes."),
+      q("¿Cómo recuperar una función OT degradada?",
+        "Por etapas, validando estado físico, integridad y criterios de retorno.",
+        "Desde respaldo confiable tras aislar por completo los segmentos afectados.",
+        "Con operación manual hasta completar análisis forense y erradicación.",
+        "La recuperación segura requiere criterios verificables y secuencia controlada."),
+      q("¿Qué dependencia revela el robo de metales?",
+        "Integridad entre manifiesto, autorización, custodia y movimiento físico.",
+        "Disponibilidad de vigilancia y control de acceso en las terminales.",
+        "Capacidad de inventario oportuno sobre cargas de alto valor.",
+        "La función depende de una cadena de confianza entre procesos y evidencia."),
+      q("¿Qué plan escalonado conviene al cierre?",
+        "Estabilizar, operar degradado, recuperar y normalizar con criterios.",
+        "Contener, investigar, restaurar y comunicar cuando exista certeza.",
+        "Suspender, reemplazar sistemas afectados y reabrir por prioridad económica.",
+        "La continuidad se gestiona por fases y umbrales, no por una transición binaria.")
+    ],
+    b3: [
+      q("¿Qué control OT debe prepararse antes del huracán?",
+        "Procedimientos manuales validados y acceso de emergencia auditado.",
+        "Bloqueo preventivo de cambios de configuración en todos los equipos.",
+        "Copia completa de sistemas y desconexión de enlaces no esenciales.",
+        "Los procedimientos alternos y accesos controlados protegen operación durante degradación."),
+      q("¿Cómo responder a una anomalía sin atribución?",
+        "Contener selectivamente, aumentar observación y verificar proceso físico.",
+        "Aplicar el playbook del vector más probable y buscar persistencia.",
+        "Esperar evidencia concluyente para no alterar la operación del puerto.",
+        "La respuesta ideal es reversible, proporcional y vinculada a evidencia física."),
+      q("¿Qué acción evita un daño secundario?",
+        "Coordinar cualquier aislamiento con operadores y criterios de seguridad.",
+        "Migrar de inmediato a control manual en todos los sistemas afectados.",
+        "Deshabilitar cuentas privilegiadas asociadas con eventos anómalos.",
+        "En OT, coordinación operacional precede a cambios técnicos de alto impacto."),
+      q("¿Qué registro ayuda a probar manipulación logística?",
+        "Trazas de identidad, cambios, sincronización y confirmación física.",
+        "Logs del sistema de gestión de terminales y del directorio central.",
+        "Eventos de acceso remoto y transferencias de archivos administrativos.",
+        "La evidencia robusta conecta identidad, acción digital y efecto físico."),
+      q("¿Qué estado debe declarar al mando?",
+        "Función preservada con visibilidad limitada y residual explícito.",
+        "Incidente contenido, sin evidencia actual de propagación adicional.",
+        "Sistemas estables mientras continúa investigación sobre el origen.",
+        "La declaración ideal comunica capacidad real y límites de conocimiento.")
+    ],
+    b4: [
+      q("¿Qué medida ISPS conviene escalar primero?",
+        "Controles selectivos de acceso según amenaza, función y zona.",
+        "Elevar uniformemente el nivel de protección de toda la instalación.",
+        "Restringir ingreso no esencial y aumentar inspección aleatoria.",
+        "Las medidas proporcionales y focalizadas reducen riesgo sin saturar recursos."),
+      q("¿Cómo tratar la embarcación en el marco de protección?",
+        "Actualizar evaluación, coordinar vigilancia y preparar medidas graduadas.",
+        "Declararla amenaza hasta que demuestre identidad y propósito legítimos.",
+        "Mantener observación sin cambiar el nivel de protección portuaria.",
+        "La evaluación dinámica permite escalar con evidencia y coordinación."),
+      q("¿Qué prioridad física acompaña la contención cibernética?",
+        "Verificar instalaciones, accesos y operaciones que dependan del sistema.",
+        "Duplicar vigilancia en centros de control y cuartos de comunicaciones.",
+        "Cerrar temporalmente zonas con pérdida de telemetría o cámaras.",
+        "El objetivo es comprobar el estado real de funciones afectadas por datos inciertos."),
+      q("¿Qué control dificulta el robo de contenedores?",
+        "Validación cruzada de sello, identidad, orden y ubicación.",
+        "Inspección física reforzada para cargas sensibles y de alto valor.",
+        "Custodia armada durante cualquier reubicación no programada.",
+        "La validación cruzada ataca la manipulación de proceso, no solo el movimiento físico."),
+      q("¿Qué medida conserva legitimidad al final?",
+        "Documentar proporcionalidad, autoridad, resultados y revisión posterior.",
+        "Mantener reservadas las medidas para proteger procedimientos sensibles.",
+        "Publicar las acciones principales después de concluir la investigación.",
+        "La gobernanza exige trazabilidad y revisión, aun cuando parte del detalle permanezca reservado.")
+    ],
+    b5: [
+      q("¿Qué mensaje inicial es más sólido?",
+        "Situación en evolución, acciones verificadas, incertidumbres y próxima actualización.",
+        "Autoridades mantienen control y no existe riesgo inmediato para la población.",
+        "Se activaron protocolos y se investiga cualquier posible relación entre eventos.",
+        "La comunicación temprana debe ser verificable, útil y explícita sobre incertidumbre."),
+      q("¿Cómo comunicar la embarcación sospechosa?",
+        "Describir vigilancia reforzada sin atribuir intención no confirmada.",
+        "Confirmar una investigación por posible actividad ilícita marítima.",
+        "Evitar comentarios para no comprometer una eventual interdicción.",
+        "La opción ideal informa sobre la acción institucional sin sobredimensionar evidencia."),
+      q("¿Qué decir durante la afectación cibernética?",
+        "Explicar funciones afectadas, continuidad y medidas, sin especular autoría.",
+        "Reconocer un incidente técnico mientras se determina su alcance real.",
+        "Confirmar sabotaje para justificar restricciones y preservar confianza.",
+        "Separar efecto observado de atribución protege credibilidad."),
+      q("¿Cómo responder a rumores de encubrimiento?",
+        "Publicar hechos corroborados, corregir errores y sostener cadencia.",
+        "Refutar cada afirmación falsa con evidencia disponible en tiempo real.",
+        "Negar la acusación y reservar detalles hasta concluir la investigación.",
+        "La consistencia y actualización reducen el espacio de manipulación."),
+      q("¿Qué cierre favorece accountability?",
+        "Informar decisiones, criterios, residual y revisión independiente.",
+        "Presentar resultados operacionales y reservar fallas para la AAR.",
+        "Difundir cronología completa cuando no exista riesgo para la operación.",
+        "La rendición de cuentas explica criterios y mejora, sin exigir exposición indiscriminada.")
+    ]
+  };
+
+  const state = {
+    players: [],
+    currentTurnIndex: 0,
+    currentPlayerIndex: 0,
+    timer: TURN_SECONDS,
+    timerId: null,
+    answers: [],
+    finished: false
+  };
+
+  const $ = id => document.getElementById(id);
+  const screens = ["lobbyScreen","roleScreen","boardScreen","finalScreen"];
+
+  function showScreen(id) {
+    screens.forEach(s => $(s).classList.toggle("active", s === id));
+    const labels = { lobbyScreen:"Lobby", roleScreen:"Turno 1 · Roles", boardScreen:`Turno ${state.currentTurnIndex + 2}`, finalScreen:"Resultados" };
+    $("statusPill").textContent = labels[id] || "Ejercicio";
+    window.scrollTo({ top:0, behavior:"smooth" });
+  }
+
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[ch]));
+  }
+
+  function initials(name) {
+    return name.split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join("").toUpperCase() || "—";
+  }
+
+  function shuffle(items) {
+    const a = [...items];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function roleById(id) { return roles.find(r => r.id === id); }
+  function playerScore(playerId) { return state.answers.filter(a => a.playerId === playerId).reduce((s,a)=>s+a.score,0); }
+  function teamScore(team) {
+    const ids = state.players.filter(p=>p.team===team).map(p=>p.id);
+    return state.answers.filter(a=>ids.includes(a.playerId)).reduce((s,a)=>s+a.score,0);
+  }
+
+  function initLobby() {
+    const select = $("playerCount");
+    select.innerHTML = "";
+    for (let n=10; n<=15; n++) {
+      const opt = document.createElement("option");
+      opt.value = n;
+      opt.textContent = `${n} participantes`;
+      if (n === 12) opt.selected = true;
+      select.appendChild(opt);
+    }
+    renderNameInputs();
+    renderRoleCatalog();
+  }
+
+  function renderNameInputs() {
+    const count = Number($("playerCount").value);
+    const previous = [...document.querySelectorAll(".player-name-input")].map(i=>i.value);
+    $("playerNames").innerHTML = Array.from({length:count}, (_,i)=>`
+      <div class="player-input-row">
+        <span class="player-index">${i+1}</span>
+        <input class="player-name-input" maxlength="45" placeholder="Nombre del participante ${i+1}" value="${escapeHtml(previous[i] || "")}" />
+      </div>`).join("");
+  }
+
+  function renderRoleCatalog() {
+    ["purple","red","blue"].forEach(team => {
+      $(`${team}RoleList`).innerHTML = roles.filter(r=>r.team===team).map(r=>`
+        <div class="role-chip">
+          <strong>${escapeHtml(r.name)}</strong>
+          <span>${escapeHtml(r.brief)}</span>
+        </div>`).join("");
+    });
+  }
+
+  function startGame() {
+    const names = [...document.querySelectorAll(".player-name-input")].map(i=>i.value.trim());
+    if (names.some(n=>!n)) {
+      alert("Capture el nombre de todos los participantes.");
+      return;
+    }
+    if (new Set(names.map(n=>n.toLowerCase())).size !== names.length) {
+      alert("Los nombres de participantes deben ser distintos.");
+      return;
+    }
+    state.players = names.map((name,i)=>({ id:`player-${i+1}`, name, roleId:"", team:"", roleName:"" }));
+    renderAssignments();
+    showScreen("roleScreen");
+  }
+
+  function renderAssignments() {
+    $("assignmentCount").textContent = `${state.players.length} participantes`;
+    $("roleAssignments").innerHTML = state.players.map((p,i)=>`
+      <div class="assignment-row">
+        <strong>${i+1}. ${escapeHtml(p.name)}</strong>
+        <select class="role-select" data-player="${p.id}">
+          <option value="">Seleccione un rol único</option>
+          ${roles.map(r=>`<option value="${r.id}" ${p.roleId===r.id?"selected":""}>${TEAM_LABELS[r.team]} · ${escapeHtml(r.name)}</option>`).join("")}
+        </select>
+      </div>`).join("");
+
+    document.querySelectorAll(".role-select").forEach(sel => sel.addEventListener("change", () => {
+      const p = state.players.find(x=>x.id===sel.dataset.player);
+      p.roleId = sel.value;
+      const role = roleById(sel.value);
+      p.team = role?.team || "";
+      p.roleName = role?.name || "";
+      validateRoles(false);
+    }));
+  }
+
+  function assignBalanced() {
+    const ordered = [];
+    const teams = ["purple","red","blue"];
+    for (let i=0; i<5; i++) teams.forEach(t => ordered.push(roles.filter(r=>r.team===t)[i]));
+    const selected = ordered.slice(0,state.players.length);
+    state.players.forEach((p,i)=>{
+      p.roleId=selected[i].id; p.team=selected[i].team; p.roleName=selected[i].name;
+    });
+    renderAssignments();
+    validateRoles(false);
+  }
+
+  function shuffleAssignedRoles() {
+    const selection = shuffle(roles).slice(0,state.players.length);
+    state.players.forEach((p,i)=>{
+      p.roleId=selection[i].id; p.team=selection[i].team; p.roleName=selection[i].name;
+    });
+    renderAssignments();
+    validateRoles(false);
+  }
+
+  function validateRoles(showMessage=true) {
+    const ids = state.players.map(p=>p.roleId).filter(Boolean);
+    let msg = "";
+    if (ids.length !== state.players.length) msg = "Todos los participantes deben tener un rol.";
+    else if (new Set(ids).size !== ids.length) msg = "No se permiten roles repetidos.";
+    $("roleWarning").textContent = msg;
+    if (showMessage && msg) alert(msg);
+    return !msg;
+  }
+
+  function confirmRoles() {
+    document.querySelectorAll(".role-select").forEach(sel => {
+      const p=state.players.find(x=>x.id===sel.dataset.player);
+      const r=roleById(sel.value);
+      p.roleId=sel.value; p.team=r?.team||""; p.roleName=r?.name||"";
+    });
+    if (!validateRoles()) return;
+    state.currentTurnIndex = 0;
+    state.currentPlayerIndex = 0;
+    state.answers = [];
+    showScreen("boardScreen");
+    renderTurn();
+  }
+
+  function renderTurn() {
+    const t = turnData[state.currentTurnIndex];
+    $("turnBadge").textContent = `Turno ${t.turn} de 6`;
+    $("turnTitle").textContent = t.title;
+    $("turnNarrative").textContent = t.narrative;
+    $("turnInjection").textContent = t.injection;
+    $("phaseBadge").textContent = t.phase;
+    $("continuityMetric").textContent = t.metrics.continuity;
+    $("awarenessMetric").textContent = t.metrics.awareness;
+    $("trustMetric").textContent = t.metrics.trust;
+    $("exposureMetric").textContent = t.metrics.exposure;
+    $("riskState").textContent = t.metrics.exposure === "Crítica" ? "RIESGO CRÍTICO" : "VIGILANCIA";
+    $("conceptName").textContent = t.concept.name;
+    $("conceptDefinition").textContent = t.concept.definition;
+    $("conceptMethod").textContent = t.concept.method;
+    $("conceptTip").textContent = t.concept.tip;
+    ["mapPulse1","mapPulse2","mapPulse3"].forEach((id,i)=>$(id).style.display = i <= state.currentTurnIndex ? "block":"none");
+
+    renderPlayersPanel();
+    renderActiveDecision();
+    updateScoreboards();
+  }
+
+  function renderPlayersPanel() {
+    $("playerProgress").textContent = `${state.currentPlayerIndex+1} / ${state.players.length}`;
+    $("playersPanel").innerHTML = state.players.map((p,i)=>`
+      <div class="player-row ${i===state.currentPlayerIndex?"active":""} ${i<state.currentPlayerIndex?"done":""}">
+        <div class="mini-avatar team-${p.team}">${escapeHtml(initials(p.name))}</div>
+        <div><strong>${escapeHtml(p.name)}</strong><small>${escapeHtml(p.roleName)}</small></div>
+        <span class="score">${playerScore(p.id)}</span>
+      </div>`).join("");
+    $("totalScore").textContent = state.answers.reduce((s,a)=>s+a.score,0);
+  }
+
+  function renderActiveDecision() {
+    stopTimer();
+    const p = state.players[state.currentPlayerIndex];
+    const role = roleById(p.roleId);
+    const item = questionBank[p.roleId][state.currentTurnIndex];
+    $("activeAvatar").className = `avatar team-${p.team}`;
+    $("activeAvatar").textContent = initials(p.name);
+    $("activeName").textContent = p.name;
+    $("activeRole").textContent = `${TEAM_LABELS[p.team]} · ${p.roleName}`;
+    $("roleBrief").textContent = role.brief;
+    $("questionBox").textContent = item.question;
+    $("feedbackBox").className = "feedback-box hidden";
+    $("feedbackBox").innerHTML = "";
+    $("nextPlayerBtn").classList.add("hidden");
+    $("nextTurnBtn").classList.add("hidden");
+
+    const randomized = shuffle(item.options);
+    $("optionsBox").innerHTML = randomized.map((o,i)=>`
+      <button class="option-btn" data-score="${o.score}" data-type="${o.type}" data-text="${escapeHtml(o.text)}">
+        <strong>${String.fromCharCode(65+i)}.</strong> ${escapeHtml(o.text)}
+      </button>`).join("");
+    document.querySelectorAll(".option-btn").forEach(btn => btn.addEventListener("click", ()=>chooseOption(btn,item)));
+    startTimer();
+  }
+
+  function chooseOption(btn,item) {
+    stopTimer();
+    document.querySelectorAll(".option-btn").forEach(b=>b.disabled=true);
+    const score = Number(btn.dataset.score);
+    const type = btn.dataset.type;
+    const p = state.players[state.currentPlayerIndex];
+    const t = turnData[state.currentTurnIndex];
+    const elapsed = TURN_SECONDS - state.timer;
+    state.answers.push({
+      playerId:p.id, playerName:p.name, roleId:p.roleId, roleName:p.roleName, team:p.team,
+      turn:t.turn, turnTitle:t.title, question:item.question, answer:btn.dataset.text,
+      score, type, elapsed, concept:t.concept.name
+    });
+
+    const labels = { ideal:"Óptima · 3 puntos", tendencial:"Tendencial · 1 punto", catastrofica:"Catastrófica · 0 puntos" };
+    $("feedbackBox").className = `feedback-box ${type}`;
+    $("feedbackBox").innerHTML = `<strong>${labels[type]}</strong>${escapeHtml(item.explanation)}<br><small>Tiempo empleado: ${elapsed} s.</small>`;
+    renderPlayersPanel();
+    updateScoreboards();
+
+    const isLastPlayer = state.currentPlayerIndex === state.players.length - 1;
+    if (isLastPlayer) $("nextTurnBtn").classList.remove("hidden");
+    else $("nextPlayerBtn").classList.remove("hidden");
+  }
+
+  function nextPlayer() {
+    state.currentPlayerIndex += 1;
+    renderPlayersPanel();
+    renderActiveDecision();
+  }
+
+  function nextTurn() {
+    if (state.currentTurnIndex === turnData.length - 1) {
+      finishGame();
+      return;
+    }
+    state.currentTurnIndex += 1;
+    state.currentPlayerIndex = 0;
+    renderTurn();
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
+
+  function startTimer() {
+    state.timer = TURN_SECONDS;
+    updateTimer();
+    state.timerId = setInterval(()=>{
+      state.timer = Math.max(0,state.timer-1);
+      updateTimer();
+      if (state.timer===0) {
+        clearInterval(state.timerId);
+        state.timerId=null;
+        $("timerHint").textContent = "Tiempo agotado: la respuesta sigue habilitada.";
+      }
+    },1000);
+  }
+
+  function stopTimer() {
+    if (state.timerId) clearInterval(state.timerId);
+    state.timerId=null;
+  }
+
+  function updateTimer() {
+    const m = String(Math.floor(state.timer/60)).padStart(2,"0");
+    const s = String(state.timer%60).padStart(2,"0");
+    $("timerText").textContent = `${m}:${s}`;
+    $("timerFill").style.width = `${(state.timer/TURN_SECONDS)*100}%`;
+    $("timerCard").classList.toggle("urgent", state.timer<=10);
+    $("timerHint").textContent = state.timer>0 ? "El tiempo no bloquea la respuesta." : "Tiempo agotado: la respuesta sigue habilitada.";
+  }
+
+  function updateScoreboards() {
+    const scores = { purple:teamScore("purple"), red:teamScore("red"), blue:teamScore("blue") };
+    const maxPossible = Math.max(1, ...["purple","red","blue"].map(t=>state.players.filter(p=>p.team===t).length * turnData.length * 3));
+    ["purple","red","blue"].forEach(t=>{
+      $(`${t}Score`).textContent=scores[t];
+      $(`${t}Bar`).style.width=`${Math.min(100,(scores[t]/maxPossible)*100)}%`;
+    });
+    const sorted=Object.entries(scores).sort((a,b)=>b[1]-a[1]);
+    $("teamLeader").textContent=sorted[0][1]===sorted[1][1]?"Empate parcial":`${TEAM_LABELS[sorted[0][0]]} lidera`;
+  }
+
+  function finishGame() {
+    stopTimer();
+    state.finished=true;
+    renderFinal();
+    showScreen("finalScreen");
+  }
+
+  function renderFinal() {
+    const ranked=[...state.players].map(p=>({...p,score:playerScore(p.id)})).sort((a,b)=>b.score-a.score);
+    $("winner").textContent=`1.er lugar: ${ranked[0]?.name || "—"}`;
+    $("finalRanking").innerHTML=ranked.map((p,i)=>`
+      <div class="rank-row">
+        <span class="rank-pos">${i+1}</span>
+        <div><strong>${escapeHtml(p.name)}</strong><small>${TEAM_LABELS[p.team]} · ${escapeHtml(p.roleName)}</small></div>
+        <strong>${p.score} pts</strong>
+      </div>`).join("");
+
+    const total=state.answers.reduce((s,a)=>s+a.score,0);
+    const max=state.players.length*turnData.length*3;
+    const avgTime=state.answers.length?Math.round(state.answers.reduce((s,a)=>s+a.elapsed,0)/state.answers.length):0;
+    const ideal=state.answers.filter(a=>a.score===3).length;
+    const catastrophic=state.answers.filter(a=>a.score===0).length;
+    $("finalMetrics").innerHTML=[
+      ["Desempeño global",`${Math.round((total/max)*100)}%`],
+      ["Decisiones óptimas",`${ideal} de ${state.answers.length}`],
+      ["Tiempo medio",`${avgTime} s`],
+      ["Decisiones críticas",`${catastrophic}`]
+    ].map(([a,b])=>`<div class="final-metric"><span>${a}</span><strong>${b}</strong></div>`).join("");
+
+    $("breakdownTable").innerHTML=buildAuditTable();
+    $("studyGuide").innerHTML=buildStudyGuide();
+  }
+
+  function buildAuditTable() {
+    const rows=state.answers.map(a=>`
+      <tr>
+        <td>${escapeHtml(a.playerName)}</td>
+        <td>${escapeHtml(a.roleName)}</td>
+        <td>${a.turn}</td>
+        <td>${escapeHtml(a.question)}</td>
+        <td>${escapeHtml(a.answer)}</td>
+        <td>${a.score}</td>
+        <td>${a.elapsed}s</td>
+      </tr>`).join("");
+    return `<table><thead><tr><th>Participante</th><th>Rol</th><th>Turno</th><th>Pregunta</th><th>Decisión</th><th>Pts</th><th>Tiempo</th></tr></thead><tbody>${rows}</tbody></table>`;
+  }
+
+  function buildStudyGuide() {
+    return turnData.map(t=>{
+      const turnAnswers=state.answers.filter(a=>a.turn===t.turn);
+      const commonErrors=turnAnswers.filter(a=>a.score<3).slice(0,4).map(a=>`<li><strong>${escapeHtml(a.roleName)}:</strong> revisar por qué “${escapeHtml(a.answer)}” no fue la opción óptima.</li>`).join("");
+      return `<section class="study-turn">
+        <h3>Turno ${t.turn}: ${escapeHtml(t.title)} · ${escapeHtml(t.concept.name)}</h3>
+        <p><strong>Definición:</strong> ${escapeHtml(t.concept.definition)}</p>
+        <p><strong>Metodología:</strong> ${escapeHtml(t.concept.method)}</p>
+        <p><strong>Tip:</strong> ${escapeHtml(t.concept.tip)}</p>
+        ${commonErrors?`<ul>${commonErrors}</ul>`:""}
+      </section>`;
+    }).join("");
+  }
+
+  function buildPrintableReport() {
+    const ranked=[...state.players].map(p=>({...p,score:playerScore(p.id)})).sort((a,b)=>b.score-a.score);
+    return `
+      <h2>Resumen ejecutivo</h2>
+      <p><strong>Participantes:</strong> ${state.players.length} · <strong>Turnos de decisión:</strong> ${turnData.length}</p>
+      <p><strong>Equipo líder:</strong> ${TEAM_LABELS[["purple","red","blue"].sort((a,b)=>teamScore(b)-teamScore(a))[0]]}</p>
+      <h2>Ranking individual</h2>
+      <ol>${ranked.map(p=>`<li>${escapeHtml(p.name)} — ${escapeHtml(p.roleName)} — ${p.score} puntos</li>`).join("")}</ol>
+      <h2>Auditoría de decisiones</h2>
+      ${buildAuditTable()}
+      <h2>Guía de estudio</h2>
+      ${buildStudyGuide()}
+      <p><small>Ejercicio académico de simulación. Sin impacto operacional real.</small></p>`;
+  }
+
+  function downloadPdf() {
+    let root=document.getElementById("printRoot");
+    if (!root) {
+      root=document.createElement("div");
+      root.id="printRoot";
+      document.body.appendChild(root);
+    }
+    root.innerHTML=`<section class="print-report"><h1>SEMAR · War Game de riesgo e inteligencia</h1><p>Jefatura de Operaciones Navales · Crisis híbrida en Manzanillo</p>${buildPrintableReport()}</section>`;
+    window.print();
+  }
+
+  function downloadJson() {
+    const payload={
+      metadata:{title:"SEMAR · War Game de riesgo e inteligencia",scenario:"Crisis híbrida en Manzanillo",generatedAt:new Date().toISOString()},
+      players:state.players,
+      answers:state.answers,
+      concepts:turnData.map(t=>({turn:t.turn,title:t.title,concept:t.concept}))
+    };
+    const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement("a");
+    a.href=url; a.download="resultados_semar_wargame.json"; a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function resetGame() {
+    if (!confirm("¿Reiniciar completamente el ejercicio?")) return;
+    stopTimer();
+    state.players=[]; state.currentTurnIndex=0; state.currentPlayerIndex=0; state.answers=[]; state.finished=false;
+    $("playerCount").value="12";
+    renderNameInputs();
+    showScreen("lobbyScreen");
+  }
+
+  $("playerCount").addEventListener("change",renderNameInputs);
+  $("fillNamesBtn").addEventListener("click",()=>{
+    document.querySelectorAll(".player-name-input").forEach((i,idx)=>i.value=`Participante ${idx+1}`);
+  });
+  $("clearNamesBtn").addEventListener("click",()=>{
+    document.querySelectorAll(".player-name-input").forEach(i=>i.value="");
+  });
+  $("startBtn").addEventListener("click",startGame);
+  $("autoRolesBtn").addEventListener("click",assignBalanced);
+  $("shuffleRolesBtn").addEventListener("click",shuffleAssignedRoles);
+  $("confirmRolesBtn").addEventListener("click",confirmRoles);
+  $("nextPlayerBtn").addEventListener("click",nextPlayer);
+  $("nextTurnBtn").addEventListener("click",nextTurn);
+  $("downloadPdfBtn").addEventListener("click",downloadPdf);
+  $("downloadJsonBtn").addEventListener("click",downloadJson);
+  $("resetBtn").addEventListener("click",resetGame);
+
+  initLobby();
+})();
+</script>
+</body>
+</html>
